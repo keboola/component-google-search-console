@@ -87,6 +87,26 @@ class TestTransientConnectionRetry(unittest.TestCase):
         self.assertEqual(CONNECTION_RETRY_TRIES, execute.call_count)
         self.assertTrue(mock_sleep.called)
 
+    def test_sitemaps_connection_reset_recovers_on_retry(self, mock_sleep):
+        client = _build_client()
+        execute = client.service.sitemaps.return_value.list.return_value.execute
+        execute.side_effect = [ConnectionResetError(104, "Connection reset by peer"), SAMPLE_SITEMAPS_RESPONSE]
+
+        result = client._get_sitemaps_data("https://example.com")
+
+        self.assertEqual(SAMPLE_SITEMAPS_RESPONSE["sitemap"], result)
+        self.assertEqual(2, execute.call_count)
+
+    def test_sitemaps_other_exceptions_are_not_retried(self, mock_sleep):
+        client = _build_client()
+        execute = client.service.sitemaps.return_value.list.return_value.execute
+        execute.side_effect = ValueError("unrelated failure")
+
+        with self.assertRaises(ValueError):
+            client._get_sitemaps_data("https://example.com")
+
+        self.assertEqual(1, execute.call_count)
+
 
 if __name__ == "__main__":
     unittest.main()

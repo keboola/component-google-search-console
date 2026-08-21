@@ -19,9 +19,9 @@ RETRYABLE_ERROR_CODES = ["concurrentLimitExceeded", "dailyLimitExceeded", "daily
                          "dailyLimitExceeded402", "quotaExceeded402", "servingLimitExceeded"]
 
 # Socket level failures are raised straight through by the underlying HTTP transport, so they never reach the
-# HttpError handling below and used to kill the whole job with an unhandled exception, e.g.
-# "[Errno 104] Connection reset by peer". They are transient, so the request is simply retried a few times and
-# then re-raised unchanged if the connection keeps failing.
+# HttpError handling below. That used to kill the whole job with an unhandled exception, e.g.
+# "[Errno 104] Connection reset by peer". Such failures are transient, so the request is retried a few times
+# and the original exception is re-raised unchanged if the connection keeps failing.
 TRANSIENT_CONNECTION_ERRORS = (ConnectionError,)
 CONNECTION_RETRY_TRIES = 3
 CONNECTION_RETRY_DELAY = 5
